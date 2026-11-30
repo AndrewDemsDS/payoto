@@ -57,7 +57,7 @@ jobs:
     # No `environment:` here: it would change the OIDC subject and break the federated credential.
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
           cache: npm
