@@ -93,7 +93,7 @@ jobs:
           find pkg -name __pycache__ -type d -prune -exec rm -rf {} +
           (cd pkg && zip -qr ../payoto.zip .)
           ls -la payoto.zip
-      - uses: azure/login@v2
+      - uses: azure/login@v3
         with:
           client-id: ${{ env.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
