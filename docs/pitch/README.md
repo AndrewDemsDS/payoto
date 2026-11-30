@@ -2,7 +2,9 @@
 
 | File | What |
 |---|---|
-| `PAYOTO-Pitch.pptx` | The pitch deck: 9 slides. The demo video is embedded on slide 7. |
+| `PAYOTO-Pitch-final.pptx` | The final pitch deck as presented: 6 slides with speaker notes. The demo video is embedded on slide 4. |
+| `PAYOTO-Pitch-final.pdf` | The same deck as a PDF to view on GitHub. Slide 4 is blank here because it holds the video; watch `PAYOTO-Demo-Video.mp4` instead. |
+| `PAYOTO-Pitch.pptx` | An earlier, longer pitch deck: 9 slides. The demo video is embedded on slide 7. |
 | `PAYOTO-Demo-Video.mp4` | The demo video, 1:46. |
 | `PAYOTO-Demo-Video-nexus.mp4` | The same cut with two Nexus scenes (Atlas, Names) and shorter holds, 1:37. |
 | `video-source/story.ts`, `video-source/Demo.tsx` | The scripts that made the video: the scenes and captions (`story.ts`), and how they are drawn (`Demo.tsx`). |
