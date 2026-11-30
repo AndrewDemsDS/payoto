@@ -1,0 +1,40 @@
+# Render blueprint (optional). Secrets are entered in the Render dashboard, not here.
+# API only: no screens and no NFC tap page, so this is not a demo fallback (see docs/deploy.md).
+services:
+  - type: web
+    name: payoto-backend
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: BOC_MODE
+        value: sandbox
+      - key: JINIUS_MODE
+        value: sandbox
+      - key: PAYOTO_ML_V2  # the image has no payoto_ml/ model files: show "not available", do not block quotes
+        value: shadow
+      - key: PAYOTO_STATE_FILE
+        value: /tmp/payoto-state.sqlite
+      - key: PAYOTO_SECRET_KEY
+        generateValue: true
+      - key: PAYOTO_DEMO_ACCESS_KEY  # needed for demo logins in sandbox mode
+        sync: false
+      - key: BOC_CLIENT_ID
+        sync: false
+      - key: BOC_CLIENT_SECRET
+        sync: false
+      - key: BOC_SUBSCRIPTION_ID
+        sync: false
+      - key: JINIUS_MARKET_CLIENT_ID
+        sync: false
+      - key: JINIUS_MARKET_CLIENT_SECRET
+        sync: false
+      - key: JINIUS_BAKERY_CLIENT_ID
+        sync: false
+      - key: JINIUS_BAKERY_CLIENT_SECRET
+        sync: false
+      - key: JINIUS_MILL_CLIENT_ID
+        sync: false
+      - key: JINIUS_MILL_CLIENT_SECRET
+        sync: false

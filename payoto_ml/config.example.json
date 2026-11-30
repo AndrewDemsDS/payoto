@@ -1,0 +1,15 @@
+{
+  "sample_id": "ASSESSMENT-001",
+  "buyer_id": "YOUR_INTERNAL_BUYER_ID",
+  "buyer_account_mapping_verified": false,
+  "jinius": {
+    "page_size": 50,
+    "max_pages": 100
+  },
+  "boc": {
+    "account_ids": [],
+    "amount_unit": "euro",
+    "max_count": 1000,
+    "history_coverage_verified": false
+  }
+}

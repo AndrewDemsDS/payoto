@@ -1,0 +1,6106 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PAYOTO API",
+    "description": "\nSupplier financing on Jinius. One approved invoice, several businesses funded, one settlement.\n\n**Try it:** log in with `POST /api/v1/auth/demo-login` and paste the token into Authorize, or\npick a company in the `X-Acting-As` header. Then follow the hero story:\nissue (bakery) \u2192 approve (market) \u2192 quote, confirm (bakery) \u2192 fund (bank) \u2192\noffer a piece to the mill \u2192 accept (mill) \u2192 settle (market).\n\nMoney is always whole cents. Errors look like `{\"error\": {\"code\", \"message\", \"details\"}}`.\n",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Companies"
+        ],
+        "summary": "Who am I",
+        "operationId": "me_api_v1_me_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs": {
+      "get": {
+        "tags": [
+          "Companies"
+        ],
+        "summary": "List all companies",
+        "operationId": "orgs_api_v1_orgs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices": {
+      "get": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Invoices I sent or received",
+        "operationId": "list_invoices_api_v1_invoices_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Issue an invoice (supplier)",
+        "description": "Creates the invoice from lines (with VAT) or from one amount. In sandbox mode it is also created in Jinius when both companies have a sandbox mapping. A demo session can issue a PAYOTO-only invoice for a company without a mapping.",
+        "operationId": "issue_invoice_api_v1_invoices_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueInvoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          },
+          "502": {
+            "description": "Jinius call failed (EXTERNAL_SERVICE_ERROR)"
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{invoice_id}/pdf": {
+      "get": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "The invoice as a PDF",
+        "description": "For the seller, the buyer and the bank.",
+        "operationId": "invoice_pdf_api_v1_invoices__invoice_id__pdf_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Invoice Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {}
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoice-templates": {
+      "get": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "My saved invoice formats",
+        "operationId": "list_templates_api_v1_invoice_templates_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Save an invoice format",
+        "operationId": "create_template_api_v1_invoice_templates_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewTemplate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/invoice-templates/{template_id}": {
+      "delete": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Delete a saved invoice format",
+        "operationId": "delete_template_api_v1_invoice_templates__template_id__delete",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{invoice_id}/approve": {
+      "post": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Approve an invoice (buyer)",
+        "description": "Approves it (in Jinius too, in sandbox mode) and creates the receivable. The supplier now holds one piece for the full amount.",
+        "operationId": "approve_invoice_api_v1_invoices__invoice_id__approve_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Invoice Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          },
+          "502": {
+            "description": "Jinius call failed (EXTERNAL_SERVICE_ERROR)"
+          }
+        }
+      }
+    },
+    "/api/v1/positions": {
+      "get": {
+        "tags": [
+          "Pieces"
+        ],
+        "summary": "Pieces I hold",
+        "operationId": "my_positions_api_v1_positions_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/receivables/{receivable_id}/positions": {
+      "get": {
+        "tags": [
+          "Pieces"
+        ],
+        "summary": "Who holds what on one invoice",
+        "operationId": "positions_api_v1_receivables__receivable_id__positions_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receivable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receivable Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/receivables/{receivable_id}/assignments": {
+      "post": {
+        "tags": [
+          "Pieces"
+        ],
+        "summary": "Offer a piece to another business (holder)",
+        "description": "Reserves the amount until the receiver answers. A piece can be passed on at most two levels.",
+        "operationId": "assign_api_v1_receivables__receivable_id__assignments_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receivable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receivable Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Assign"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/assignments/{assignment_id}/accept": {
+      "post": {
+        "tags": [
+          "Pieces"
+        ],
+        "summary": "Accept an offered piece (receiver)",
+        "operationId": "accept_api_v1_assignments__assignment_id__accept_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Assignment Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/assignments/{assignment_id}/decline": {
+      "post": {
+        "tags": [
+          "Pieces"
+        ],
+        "summary": "Decline an offered piece (receiver)",
+        "operationId": "decline_api_v1_assignments__assignment_id__decline_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Assignment Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/receivables/{receivable_id}/quote": {
+      "post": {
+        "tags": [
+          "Financing"
+        ],
+        "summary": "Price a piece (holder)",
+        "description": "Calls the decision model. Returns verdict, rate, discount and proceeds. Nothing is reserved yet.",
+        "operationId": "quote_api_v1_receivables__receivable_id__quote_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receivable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receivable Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Amount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/quotes/{quote_id}/confirm": {
+      "post": {
+        "tags": [
+          "Financing"
+        ],
+        "summary": "Reserve a quoted piece (holder)",
+        "description": "Reserves the amount and checks the bank's limit for this buyer.",
+        "operationId": "confirm_quote_api_v1_quotes__quote_id__confirm_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "quote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Quote Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/funding/{quote_id}/approve": {
+      "post": {
+        "tags": [
+          "Financing"
+        ],
+        "summary": "Fund a reserved piece (bank)",
+        "description": "The piece moves to the bank after payout confirmation. Retrying reconciles the existing payment. Needs the bank_operator role.",
+        "operationId": "approve_funding_api_v1_funding__quote_id__approve_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "quote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Quote Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/buyers/{buyer_id}/exposure": {
+      "get": {
+        "tags": [
+          "Financing"
+        ],
+        "summary": "Bank's exposure to a buyer",
+        "operationId": "exposure_api_v1_buyers__buyer_id__exposure_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "buyer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Buyer Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settlements": {
+      "post": {
+        "tags": [
+          "Settlement"
+        ],
+        "summary": "Pay an invoice in full (buyer)",
+        "description": "One exact full payment. Returns how it is split between the current holders.",
+        "operationId": "settle_api_v1_settlements_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settle"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Everything that happened, oldest first",
+        "description": "Poll with after=<last seq you saw>. Needs a login. The bank sees every event; a company sees only events about its own invoices, pieces, offers and deliveries.",
+        "operationId": "events_api_v1_events_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "After"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "My notifications, newest first",
+        "description": "When the bank buys (pays early) a piece of an e-cheque: the business paid, the big buyer and the original seller each get a message. Each company sees only its own. Use seq to know which are new.",
+        "operationId": "notifications_api_v1_notifications_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/network": {
+      "get": {
+        "tags": [
+          "Network"
+        ],
+        "summary": "The supply chain map: my slice of the network",
+        "description": "The bank sees every company and e-cheque; a company sees only the e-cheques it owes, is owed, or holds a piece of.",
+        "operationId": "network_map_api_v1_network_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/reset": {
+      "post": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Reseed all demo data",
+        "operationId": "reset_api_v1_demo_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/clock": {
+      "post": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Move the demo date",
+        "description": "Labelled demo clock. Send today=null to return to the real date.",
+        "operationId": "clock_api_v1_demo_clock_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Clock"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/preflight": {
+      "get": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Pitch-morning check: is every live part reachable?",
+        "operationId": "preflight_api_v1_demo_preflight_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/scenario/{name}": {
+      "post": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Reset, then play the hero story up to a named point",
+        "description": "fresh | start | approved | funded | circle (four bills in two overlapping debt circles). In sandbox mode this makes real Jinius invoices and real BoC sandbox payments.",
+        "operationId": "scenario_api_v1_demo_scenario__name__post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/programme/agreement": {
+      "get": {
+        "tags": [
+          "Programme"
+        ],
+        "summary": "The programme agreement a buyer accepts",
+        "operationId": "agreement_api_v1_programme_agreement_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/programme/me": {
+      "get": {
+        "tags": [
+          "Programme"
+        ],
+        "summary": "My programme status (buyer)",
+        "operationId": "me_api_v1_programme_me_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/programme/apply": {
+      "post": {
+        "tags": [
+          "Programme"
+        ],
+        "summary": "Ask to join the programme (buyer)",
+        "operationId": "apply_api_v1_programme_apply_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/programme/accept": {
+      "post": {
+        "tags": [
+          "Programme"
+        ],
+        "summary": "Accept the bank's offer and the agreement (buyer)",
+        "operationId": "accept_api_v1_programme_accept_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Accept"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/programme/buyers": {
+      "get": {
+        "tags": [
+          "Programme"
+        ],
+        "summary": "Every big buyer, its status, history and suggested terms (bank)",
+        "operationId": "buyers_api_v1_programme_buyers_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/programme/buyers/{buyer_id}/offer": {
+      "post": {
+        "tags": [
+          "Programme"
+        ],
+        "summary": "Approve a buyer with a limit and rate (bank operator)",
+        "operationId": "offer_api_v1_programme_buyers__buyer_id__offer_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "buyer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Buyer Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Terms"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/programme/buyers/{buyer_id}/decline": {
+      "post": {
+        "tags": [
+          "Programme"
+        ],
+        "summary": "Decline a buyer (bank operator)",
+        "operationId": "decline_api_v1_programme_buyers__buyer_id__decline_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "buyer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Buyer Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Reason"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/state": {
+      "get": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Is state saved, where, and when",
+        "description": "Saved state is on when PAYOTO_STATE_FILE is set. The last 20 snapshots are kept.",
+        "operationId": "state_api_v1_demo_state_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "enabled": true,
+                  "file": "payoto-state.sqlite",
+                  "snapshot_count": 12,
+                  "last_snapshot_id": 41,
+                  "last_saved_at": "2026-11-28T09:15:02+00:00"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/demo/snapshot": {
+      "post": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Save a snapshot now",
+        "operationId": "snapshot_api_v1_demo_snapshot_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "description": "PERSISTENCE_OFF: PAYOTO_STATE_FILE is not set, or the Idempotency-Key was reused with a different body"
+          },
+          "404": {
+            "description": "No snapshot with this id (only the last 20 are kept)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/restore/{snapshot_id}": {
+      "post": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Go back to a snapshot",
+        "description": "Replaces all demo data with that snapshot. The restored state is then saved as the newest snapshot, so a restart keeps it.",
+        "operationId": "restore_api_v1_demo_restore__snapshot_id__post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Snapshot Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "description": "PERSISTENCE_OFF: PAYOTO_STATE_FILE is not set, or the Idempotency-Key was reused with a different body"
+          },
+          "404": {
+            "description": "No snapshot with this id (only the last 20 are kept)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/demo-users": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "People you can log in as",
+        "description": "Each user belongs to one company and has one role. The bank analyst is read-only.",
+        "operationId": "demo_users_api_v1_auth_demo_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/demo-login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log in as a demo user, get a token",
+        "description": "Returns a signed token valid for 8 hours. Send it as `Authorization: Bearer <token>` (or paste it into Swagger's Authorize button). Turned off (404) when ENV=prod.",
+        "operationId": "demo_login_api_v1_auth_demo_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown user, or demo login is off in prod"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Who the token (or X-Acting-As) says I am",
+        "operationId": "me_api_v1_auth_me_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, tampered or expired token"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/device-link": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Link that lets a phone log in (demo laptop only)",
+        "description": "Only answers a browser on the demo laptop itself. Returns the URL to open on a phone (as a QR code) so the phone stores the demo access key once and can then open NFC tag links. Without PAYOTO_DEMO_ACCESS_KEY, or outside live mode, no key is needed and key_required is false.",
+        "operationId": "device_link_api_v1_auth_device_link_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "Called from another device"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/jinius": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Sign in with Jinius: check the password with Jinius, list your companies",
+        "description": "Passes the email and password once to the Jinius login server and keeps neither. Returns the companies Jinius lists for this person, marked with the PAYOTO company each one is, and a ticket valid for 5 minutes to pick one with POST /auth/jinius/select. Five failed attempts per address or account lock sign-in for 5 minutes.",
+        "operationId": "jinius_sign_in_api_v1_auth_jinius_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JiniusSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Jinius rejected the login"
+          },
+          "429": {
+            "description": "Too many failures"
+          },
+          "502": {
+            "description": "Jinius is not answering"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/jinius/select": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Pick the company to work as, get a PAYOTO session",
+        "operationId": "jinius_select_api_v1_auth_jinius_select_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JiniusChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Ticket unknown or expired"
+          },
+          "403": {
+            "description": "Jinius does not list this company for you"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/staff/enabled": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Whether bank staff sign-in is set up on this server",
+        "operationId": "staff_enabled_api_v1_auth_staff_enabled_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/staff": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Bank staff sign-in",
+        "description": "Checks the username and password against PAYOTO_STAFF_FILE (salted PBKDF2 hashes). Operators can act; analysts are read-only.",
+        "operationId": "staff_sign_in_api_v1_auth_staff_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong username or password"
+          },
+          "429": {
+            "description": "Too many failures"
+          },
+          "503": {
+            "description": "No staff accounts are set up"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank/overview": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Totals and exposure per buyer",
+        "description": "Funded, reserved and outstanding cents in total and per buyer, with the buyer's limit and what is still available. Plus open receivables and events count.",
+        "operationId": "overview_api_v1_bank_overview_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank/impact": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "What PAYOTO did for small businesses",
+        "description": "Paid early (total and businesses), days of waiting avoided, what the bank earned and at which buyer grade, debt cleared with no cash. From saved state.",
+        "operationId": "impact_summary_api_v1_bank_impact_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank/funding-queue": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Reserved quotes waiting for the bank",
+        "description": "Each row: holder, buyer, face, proceeds, verdict, reasons and days to due. Approve with POST /api/v1/funding/{quote_id}/approve, or decline here.",
+        "operationId": "funding_queue_api_v1_bank_funding_queue_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank/funding/{quote_id}/decline": {
+      "post": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Decline a reserved quote",
+        "description": "Releases the reserved amount on the holder's piece and marks the quote DECLINED. The holder can ask for a new quote.",
+        "operationId": "decline_funding_api_v1_bank_funding__quote_id__decline_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "quote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Quote Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Decline"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/bank/overdue": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Promises past their due date that the buyer has not paid",
+        "description": "Also lists the ones already marked as not paid, with who carries what.",
+        "operationId": "overdue_api_v1_bank_overdue_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank/receivables/{receivable_id}/allow-late": {
+      "post": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Let the buyer pay an overdue promise late",
+        "description": "After the due date the buyer's payment is refused until the bank has reviewed it. Needs the bank_operator role.",
+        "operationId": "allow_late_api_v1_bank_receivables__receivable_id__allow_late_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receivable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receivable Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/bank/deliveries/{delivery_id}/release": {
+      "post": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Release a delivery held for review",
+        "description": "Issues the invoice for what the buyer accepted. Needs the bank_operator role.",
+        "operationId": "release_delivery_api_v1_bank_deliveries__delivery_id__release_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "delivery_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Delivery Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/bank/deliveries/{delivery_id}/reject": {
+      "post": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Reject a delivery held for review",
+        "description": "No invoice is issued. Needs the bank_operator role.",
+        "operationId": "reject_delivery_api_v1_bank_deliveries__delivery_id__reject_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "delivery_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Delivery Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/bank/receivables/{receivable_id}/not-paid": {
+      "post": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Mark a promise as not paid by the buyer",
+        "description": "After the due date. The bank keeps the loss on the pieces it bought; small businesses keep what they were paid; the buyer is suspended from the programme. Needs the bank_operator role.",
+        "operationId": "not_paid_api_v1_bank_receivables__receivable_id__not_paid_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receivable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receivable Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/bank/clearing": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Debt circles that could be cleared (changes nothing)",
+        "description": "Circles of approved, unpaid bills (A owes B, B owes C, C owes A). Each circle lists the amount that would be cancelled on every bill in it.",
+        "operationId": "clearing_preview_api_v1_bank_clearing_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Clear every debt circle, no cash moves",
+        "description": "Cancels the smallest amount on each circle from every bill in it, repeats until no circle is left, and records each cancelled amount in Jinius with the circle's reference. Needs the bank_operator role.",
+        "operationId": "clearing_run_api_v1_bank_clearing_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/bank/claims": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Every active piece, who holds it and when it is due",
+        "operationId": "claims_api_v1_bank_claims_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "buyer_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only pieces on this buyer's invoices",
+              "examples": [
+                "biz_market"
+              ],
+              "title": "Buyer Id"
+            },
+            "description": "Only pieces on this buyer's invoices"
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank/receivables/{receivable_id}": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "One receivable in full",
+        "description": "Invoice, pieces, quotes, assignments and the settlement (null until paid).",
+        "operationId": "receivable_api_v1_bank_receivables__receivable_id__get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receivable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receivable Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank/counterparties": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Companies, open receivables and buyer payment history",
+        "description": "For buyers: limit and payment history (count, average days late, and the same over the last 90 days of payments).",
+        "operationId": "counterparties_api_v1_bank_counterparties_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bank/accounts": {
+      "get": {
+        "tags": [
+          "Bank"
+        ],
+        "summary": "Verified bank balances of every demo company",
+        "description": "Reads each company's sandbox account balance from the Bank of Cyprus API (BOC_MODE=sandbox), or mock values. Amounts in cents.",
+        "operationId": "bank_accounts_api_v1_bank_accounts_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "502": {
+            "description": "Jinius call failed (EXTERNAL_SERVICE_ERROR)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/jinius/sync": {
+      "post": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Pull changes from Jinius now",
+        "description": "Reads what changed in Jinius since the last run, for every company with a Jinius client. An approval in the Jinius portal approves the invoice here and creates the receivable. Rejected or voided closes a waiting invoice. Paid in Jinius while still open here is recorded as `jinius.paid_externally` only: no ledger money moves. Unknown Jinius ids are ignored. The cursor advances only when every Jinius call worked.",
+        "operationId": "run_sync_api_v1_integrations_jinius_sync_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "ok": true,
+                  "since": "2026-11-27 09:00",
+                  "cursor": "2026-11-27 09:14",
+                  "companies": [
+                    "biz_market",
+                    "biz_bakery"
+                  ],
+                  "counts": {
+                    "documents": 3,
+                    "approved": 1,
+                    "rejected": 1,
+                    "voided": 0,
+                    "paid_externally": 0,
+                    "unchanged": 0,
+                    "ignored": 1
+                  },
+                  "errors": []
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "502": {
+            "description": "Jinius call failed (EXTERNAL_SERVICE_ERROR)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/status": {
+      "get": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Jinius mode, companies and the last sync",
+        "operationId": "integration_status_api_v1_integrations_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "jinius_mode": "sandbox",
+                  "configured_companies": [
+                    "biz_market",
+                    "biz_bakery"
+                  ],
+                  "cursor": "2026-11-27 09:14",
+                  "last_sync_at": "2026-11-27T09:15:02+00:00",
+                  "last_result": {
+                    "ok": true,
+                    "since": "2026-11-27 09:00",
+                    "cursor": "2026-11-27 09:14",
+                    "companies": [
+                      "biz_market",
+                      "biz_bakery"
+                    ],
+                    "counts": {
+                      "documents": 3,
+                      "approved": 1,
+                      "rejected": 1,
+                      "voided": 0,
+                      "paid_externally": 0,
+                      "unchanged": 0,
+                      "ignored": 1
+                    },
+                    "errors": []
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/deliveries": {
+      "get": {
+        "tags": [
+          "Receipt"
+        ],
+        "summary": "Deliveries I send or receive",
+        "operationId": "list_deliveries_api_v1_deliveries_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "summary": "Create a delivery for an order (supplier)",
+        "description": "Records what is on the truck. No tag yet (tag_state UNASSIGNED).",
+        "operationId": "create_delivery_api_v1_deliveries_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDelivery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "409": {
+            "description": "Idempotency key reused with a different body"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/deliveries/{delivery_id}": {
+      "get": {
+        "tags": [
+          "Receipt"
+        ],
+        "summary": "One delivery (supplier, buyer or bank)",
+        "operationId": "get_delivery_api_v1_deliveries__delivery_id__get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "delivery_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Delivery Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "403": {
+            "description": "WRONG_PARTY: this delivery or tag belongs to another company. The tag is not used up."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/deliveries/{delivery_id}/activate": {
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "summary": "Bind an NFC tag (supplier)",
+        "description": "Binds a random, unguessable tag ref and returns tag_url, the path to write on the tag: /business/tap/{opaque_ref}, and tag_link, the full URL a phone on the same network can open (PAYOTO_PUBLIC_URL if set). The transit clock starts now. With a body {\"sticker_id\"}, binds that bank-issued sticker instead: tag_url is /t/{sticker_id}. Errors: 404 UNKNOWN_STICKER, 403 WRONG_PARTY (another company's sticker), 409 STICKER_IN_USE (on a delivery not yet received).",
+        "operationId": "activate_api_v1_deliveries__delivery_id__activate_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "delivery_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Delivery Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Activate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          },
+          "409": {
+            "description": "TAG_REPLAY: the tag was already used, or the idempotency key was reused"
+          },
+          "403": {
+            "description": "WRONG_PARTY: the sticker was issued to another company, or FORBIDDEN: not the supplier"
+          }
+        }
+      }
+    },
+    "/api/v1/stickers": {
+      "get": {
+        "tags": [
+          "Receipt"
+        ],
+        "summary": "My NFC stickers, free or bound (supplier; bank sees all)",
+        "description": "Bank-issued stickers, written once with tag_link (<base>/t/<sticker_id>) and reused for every delivery. FREE: can be bound at activation. BOUND: on a delivery not yet received (delivery_id).",
+        "operationId": "stickers_api_v1_stickers_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stickers/{sticker_id}": {
+      "get": {
+        "tags": [
+          "Receipt"
+        ],
+        "summary": "One of my stickers, to register it (supplier)",
+        "description": "For the sticker's owner: status FREE or BOUND (delivery_id), tag_link, and shippable: the owner's deliveries that are CREATED and not activated yet, so a phone that taps a free sticker can put it on one (POST /deliveries/{id}/activate with {\"sticker_id\"}). Ids are case-insensitive. Any other company gets the same 404 UNKNOWN_STICKER as an unknown id. The bank reads the status, with an empty shippable list.",
+        "operationId": "sticker_api_v1_stickers__sticker_id__get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sticker Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "404": {
+            "description": "UNKNOWN_STICKER: no such sticker, or not yours"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tap/{tag_ref}": {
+      "get": {
+        "tags": [
+          "Receipt"
+        ],
+        "summary": "Open a tapped tag (buyer)",
+        "description": "Shows the delivery to the buyer. Read only: the tag is not used up. Any other company gets 403 WRONG_PARTY. A sticker that is not on a delivery right now gets 404 TAG_NOT_ACTIVE.",
+        "operationId": "tap_api_v1_tap__tag_ref__get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tag_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tag Ref"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "403": {
+            "description": "WRONG_PARTY: this delivery or tag belongs to another company. The tag is not used up."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/deliveries/{delivery_id}/receipt": {
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "summary": "Confirm what arrived (buyer)",
+        "description": "Uses up the tag. Clean: status RECEIVED, the invoice is issued for the ACCEPTED total and a CSV delivery record is attached in Jinius. Flagged (QTY_MISMATCH, IMPLAUSIBLE_TRANSIT, AMOUNT_OUTLIER): status REVIEW_REQUIRED and no invoice.",
+        "operationId": "receipt_api_v1_deliveries__delivery_id__receipt_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "delivery_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Delivery Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409.",
+              "examples": [
+                "4b0e2f3a-demo-1"
+              ],
+              "title": "Idempotency-Key"
+            },
+            "description": "Any unique string per user action. A retry with the same key and body returns the first answer. A different body gives 409."
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Receipt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          },
+          "502": {
+            "description": "Jinius call failed (EXTERNAL_SERVICE_ERROR)"
+          },
+          "403": {
+            "description": "WRONG_PARTY: this delivery or tag belongs to another company. The tag is not used up."
+          },
+          "409": {
+            "description": "TAG_REPLAY: the tag was already used, or the idempotency key was reused"
+          }
+        }
+      }
+    },
+    "/api/v1/demo/deliveries/{delivery_id}/age": {
+      "post": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Pretend the truck left earlier",
+        "description": "Demo only. Moves the activation time back so a live tap passes the transit rule. In live mode only the bank operator may call it, so nobody else can dodge the rule.",
+        "operationId": "age_api_v1_demo_deliveries__delivery_id__age_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "delivery_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Delivery Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Age"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No valid Bearer token and no known company in X-Acting-As"
+          },
+          "403": {
+            "description": "This company is not allowed to do this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "A rule refused it. See error.code, e.g. INSUFFICIENT_AVAILABLE_FACE, BUYER_LIMIT_EXCEEDED, MAX_LEVELS_REACHED, INVARIANT_VIOLATION"
+          }
+        }
+      }
+    },
+    "/api/v1/advisor/sellers": {
+      "get": {
+        "tags": [
+          "Advisor"
+        ],
+        "summary": "Sellers the advisor has history for (bank sees all, a company itself)",
+        "operationId": "sellers_api_v1_advisor_sellers_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/advisor/customers": {
+      "get": {
+        "tags": [
+          "Advisor"
+        ],
+        "summary": "My customers with a one-line payment summary and 0-100 score, safest first",
+        "operationId": "customers_api_v1_advisor_customers_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "seller_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seller Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/advisor/assess/{buyer_id}": {
+      "get": {
+        "tags": [
+          "Advisor"
+        ],
+        "summary": "Payment record and 0-100 score for one customer",
+        "operationId": "assess_api_v1_advisor_assess__buyer_id__get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "buyer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Buyer Id"
+            }
+          },
+          {
+            "name": "seller_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seller Id"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/advisor/options": {
+      "post": {
+        "tags": [
+          "Advisor"
+        ],
+        "summary": "Score wait vs get-paid-today options with the decision model",
+        "operationId": "options_api_v1_advisor_options_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptionsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/advisor/chat": {
+      "post": {
+        "tags": [
+          "Advisor"
+        ],
+        "summary": "Ask the advisor (answers only from past payments and the decision model)",
+        "operationId": "chat_api_v1_advisor_chat_post",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/advisor/history": {
+      "get": {
+        "tags": [
+          "Advisor"
+        ],
+        "summary": "Earlier invoices from the company's Jinius history (sample data)",
+        "description": "The company's own past invoices, sent and received, newest first, with how each was paid. The bank sees every company. Same history the advisor and the decision model read.",
+        "operationId": "history_api_v1_advisor_history_get",
+        "security": [
+          {
+            "DemoToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 60,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "x-acting-as",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank",
+              "examples": [
+                "biz_bakery"
+              ],
+              "title": "X-Acting-As"
+            },
+            "description": "Company acting, kept for the hackathon (a Bearer token wins). One of: biz_bakery, biz_mill, biz_farmer (suppliers), biz_market, biz_city (buyers), bank"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Demo"
+        ],
+        "summary": "Up, and which Jinius mode",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Accept": {
+        "properties": {
+          "agree": {
+            "type": "boolean",
+            "title": "Agree",
+            "description": "The buyer ticks that it agrees to the programme terms",
+            "examples": [
+              true
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "agree"
+        ],
+        "title": "Accept"
+      },
+      "Activate": {
+        "properties": {
+          "sticker_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sticker Id",
+            "description": "Bind this bank-issued sticker (see GET /stickers). Leave out for a one-off random tag ref.",
+            "examples": [
+              "A2PXWER6"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Activate"
+      },
+      "Age": {
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Minutes",
+            "examples": [
+              60
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "minutes"
+        ],
+        "title": "Age"
+      },
+      "Amount": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents",
+            "description": "Whole cents of the piece to price",
+            "examples": [
+              500000
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_cents"
+        ],
+        "title": "Amount"
+      },
+      "Assign": {
+        "properties": {
+          "to_id": {
+            "type": "string",
+            "title": "To Id",
+            "description": "Business receiving the piece",
+            "examples": [
+              "biz_mill"
+            ]
+          },
+          "amount_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents",
+            "examples": [
+              300000
+            ]
+          },
+          "payable_ref": {
+            "type": "string",
+            "title": "Payable Ref",
+            "description": "Free text shown to people, e.g. 'flour bill'",
+            "default": "",
+            "examples": [
+              "flour bill"
+            ]
+          },
+          "pays_invoice_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pays Invoice Id",
+            "description": "The approved invoice from the receiver that this piece pays. Leave out to use the oldest open one.",
+            "examples": [
+              "inv_0003"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_id",
+          "amount_cents"
+        ],
+        "title": "Assign"
+      },
+      "ChatRequest": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Messages"
+          },
+          "seller_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller Id",
+            "description": "Bank only: which seller to advise about"
+          }
+        },
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "title": "ChatRequest"
+      },
+      "Clock": {
+        "properties": {
+          "today": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today",
+            "description": "Pretend today is this date. null returns to the real date.",
+            "examples": [
+              "2027-01-26"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Clock"
+      },
+      "Decline": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Why the bank says no. Shown to the holder.",
+            "default": "",
+            "examples": [
+              "Buyer is paying late this quarter"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Decline"
+      },
+      "DemoLogin": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "One of the ids from GET /api/v1/auth/demo-users",
+            "examples": [
+              "u_bakery_owner"
+            ]
+          },
+          "access_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "password",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "title": "DemoLogin"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InvoiceLine": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Description",
+            "examples": [
+              "Bread crates"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Code",
+            "description": "Item code shown in Jinius",
+            "default": "ITEM",
+            "examples": [
+              "BREAD"
+            ]
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity",
+            "description": "Up to 3 decimals",
+            "examples": [
+              50
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "Boxes",
+              "Kilos",
+              "Pieces",
+              "Litres",
+              "Activity",
+              "Months",
+              "Days",
+              "Hours"
+            ],
+            "title": "Unit",
+            "examples": [
+              "Boxes"
+            ]
+          },
+          "unit_price_cents": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Unit Price Cents",
+            "description": "Whole cents per unit, before VAT",
+            "examples": [
+              16000
+            ]
+          },
+          "vat": {
+            "type": "string",
+            "enum": [
+              "None",
+              "Exempted",
+              "3",
+              "5",
+              "9",
+              "19"
+            ],
+            "title": "Vat",
+            "description": "VAT rate in percent, or None / Exempted",
+            "examples": [
+              "None"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "quantity",
+          "unit",
+          "unit_price_cents",
+          "vat"
+        ],
+        "title": "InvoiceLine"
+      },
+      "IssueInvoice": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "Must be new each time. Jinius refuses a repeat.",
+            "examples": [
+              "PAYOTO-0001"
+            ]
+          },
+          "buyer_id": {
+            "type": "string",
+            "title": "Buyer Id",
+            "examples": [
+              "biz_market"
+            ]
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Due Date",
+            "examples": [
+              "2027-01-26"
+            ]
+          },
+          "amount_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Cents",
+            "description": "Whole cents. 800000 is EUR 8,000. Needed when no lines are sent; with lines it must equal their net plus VAT (else 422 AMOUNT_MISMATCH).",
+            "examples": [
+              800000
+            ]
+          },
+          "lines": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/InvoiceLine"
+                },
+                "type": "array",
+                "maxItems": 50,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lines",
+            "description": "Per line: net = round(quantity x unit price), VAT = round(net x rate). Total = net + VAT."
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "buyer_id",
+          "due_date"
+        ],
+        "title": "IssueInvoice"
+      },
+      "JiniusChoice": {
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 10,
+            "title": "Ticket",
+            "description": "From POST /auth/jinius"
+          },
+          "org_id": {
+            "type": "string",
+            "title": "Org Id",
+            "description": "One of the companies that call returned"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticket",
+          "org_id"
+        ],
+        "title": "JiniusChoice"
+      },
+      "JiniusSignIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "description": "The Jinius account's email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password",
+            "description": "The Jinius password. Passed once to Jinius, never stored.",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "JiniusSignIn"
+      },
+      "Line": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Description",
+            "examples": [
+              "Bread crates"
+            ]
+          },
+          "quantity_ordered": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Quantity Ordered",
+            "examples": [
+              52
+            ]
+          },
+          "unit_price_cents": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Unit Price Cents",
+            "description": "Whole cents per unit, at most EUR 1,000,000",
+            "examples": [
+              16000
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "quantity_ordered",
+          "unit_price_cents"
+        ],
+        "title": "Line"
+      },
+      "Message": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "examples": [
+              "user"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Content",
+            "examples": [
+              "Should I get paid early on my EUR 8,000 invoice to Fresh Market?"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "Message"
+      },
+      "NewDelivery": {
+        "properties": {
+          "order_ref": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Order Ref",
+            "description": "The buyer's order number",
+            "examples": [
+              "PO-2026-118"
+            ]
+          },
+          "buyer_id": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Buyer Id",
+            "description": "A buyer company, not the seller",
+            "examples": [
+              "biz_market"
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Lines"
+          },
+          "due_days": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Due Days",
+            "description": "Invoice due date = receipt day + this many days",
+            "default": 60,
+            "examples": [
+              60
+            ]
+          },
+          "from_city": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "From City",
+            "examples": [
+              "Limassol"
+            ]
+          },
+          "to_city": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "To City",
+            "examples": [
+              "Nicosia"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_ref",
+          "buyer_id",
+          "lines",
+          "from_city",
+          "to_city"
+        ],
+        "title": "NewDelivery"
+      },
+      "NewTemplate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "examples": [
+              "Weekly bread to Fresh Market"
+            ]
+          },
+          "buyer_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer Id",
+            "examples": [
+              "biz_market"
+            ]
+          },
+          "terms_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Days",
+            "description": "Due date = issue day + this many days",
+            "examples": [
+              60
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLine"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "lines"
+        ],
+        "title": "NewTemplate"
+      },
+      "OptionsRequest": {
+        "properties": {
+          "buyer_id": {
+            "type": "string",
+            "title": "Buyer Id"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents",
+            "examples": [
+              800000
+            ]
+          },
+          "days_to_due": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 0.0,
+            "title": "Days To Due",
+            "examples": [
+              60
+            ]
+          },
+          "seller_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "buyer_id",
+          "amount_cents",
+          "days_to_due"
+        ],
+        "title": "OptionsRequest"
+      },
+      "Reason": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": "",
+            "examples": [
+              "Payment history too short"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Reason"
+      },
+      "Receipt": {
+        "properties": {
+          "tag_ref": {
+            "type": "string",
+            "title": "Tag Ref",
+            "description": "The opaque ref from the tapped tag URL",
+            "examples": [
+              "q3V9cX1m0bT2yZ8wK4pL6A"
+            ]
+          },
+          "accepted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Accepted",
+            "description": "Accepted quantity per line, in line order",
+            "examples": [
+              [
+                50
+              ]
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "tag_ref",
+          "accepted"
+        ],
+        "title": "Receipt"
+      },
+      "Settle": {
+        "properties": {
+          "receivable_id": {
+            "type": "string",
+            "title": "Receivable Id",
+            "examples": [
+              "rcv_0002"
+            ]
+          },
+          "amount_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents",
+            "description": "Must equal the full invoice amount",
+            "examples": [
+              800000
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "receivable_id",
+          "amount_cents"
+        ],
+        "title": "Settle"
+      },
+      "StaffSignIn": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "StaffSignIn"
+      },
+      "Terms": {
+        "properties": {
+          "limit_cents": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 1.0,
+            "title": "Limit Cents",
+            "examples": [
+              50000000
+            ]
+          },
+          "rate_bps": {
+            "type": "integer",
+            "maximum": 4999.0,
+            "minimum": 1.0,
+            "title": "Rate Bps",
+            "description": "Annual rate in basis points. 850 means 8.50%.",
+            "examples": [
+              500
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit_cents",
+          "rate_bps"
+        ],
+        "title": "Terms"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "DemoToken": {
+        "type": "http",
+        "description": "Token from POST /api/v1/auth/demo-login. Preferred over X-Acting-As.",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Auth",
+      "description": "Demo login. Get a token, then press Authorize."
+    },
+    {
+      "name": "Companies",
+      "description": "Who is who in the demo"
+    },
+    {
+      "name": "Invoices",
+      "description": "Issue and approve. Goes to Jinius in sandbox mode."
+    },
+    {
+      "name": "Pieces",
+      "description": "Who holds what, and passing pieces on"
+    },
+    {
+      "name": "Financing",
+      "description": "Quote, reserve and fund. Calls the decision model."
+    },
+    {
+      "name": "Settlement",
+      "description": "The buyer pays once"
+    },
+    {
+      "name": "Receipt",
+      "description": "Deliveries, NFC tag tap and receipt. A clean receipt issues the invoice."
+    },
+    {
+      "name": "Events",
+      "description": "Feed for live screens"
+    },
+    {
+      "name": "Demo",
+      "description": "Reset and demo clock"
+    },
+    {
+      "name": "Bank",
+      "description": "Bank (Nexus) screens. Only the bank company."
+    },
+    {
+      "name": "Advisor",
+      "description": "Assistant that explains, from past payments and the decision model, whether early payment looks worth it. Read-only, not a bank decision."
+    }
+  ]
+}

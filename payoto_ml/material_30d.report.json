@@ -1,0 +1,83 @@
+{
+  "label": "not fully paid 30 days after the due date",
+  "params": {
+    "n_estimators": 400,
+    "learning_rate": 0.03,
+    "num_leaves": 31,
+    "min_child_samples": 50,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.7,
+    "reg_lambda": 5,
+    "random_state": 42,
+    "n_jobs": 4,
+    "verbose": -1
+  },
+  "datasets": {
+    "highradius2020_dense": {
+      "test_start": "2019-12-03",
+      "train_rows": 14051,
+      "test_rows": 4812,
+      "dropped_not_in_raw": 0,
+      "test_late_rate": 0.0108,
+      "own": {
+        "ap": 0.4026,
+        "auc": 0.8625,
+        "auc_unseen_buyers": 0.7075,
+        "unseen_rows": 112
+      },
+      "pooled": {
+        "ap": 0.4798,
+        "auc": 0.8982,
+        "auc_unseen_buyers": 0.7594,
+        "unseen_rows": 112
+      },
+      "baseline_mean_late_days": {
+        "ap": 0.4312,
+        "auc": 0.7945
+      }
+    },
+    "montgomery": {
+      "test_start": "2024-12-07",
+      "train_rows": 14739,
+      "test_rows": 6654,
+      "dropped_not_in_raw": 0,
+      "test_late_rate": 0.0604,
+      "own": {
+        "ap": 0.1115,
+        "auc": 0.7122
+      },
+      "pooled": {
+        "ap": 0.1125,
+        "auc": 0.7169
+      },
+      "baseline_mean_late_days": {
+        "ap": 0.0683,
+        "auc": 0.5322
+      }
+    },
+    "zaragoza": {
+      "test_start": "2025-04-26",
+      "train_rows": 24479,
+      "test_rows": 10386,
+      "dropped_not_in_raw": 79,
+      "test_late_rate": 0.0973,
+      "own": {
+        "ap": 0.5041,
+        "auc": 0.8408,
+        "auc_unseen_buyers": 0.6901,
+        "unseen_rows": 238
+      },
+      "pooled": {
+        "ap": 0.5125,
+        "auc": 0.8416,
+        "auc_unseen_buyers": 0.6699,
+        "unseen_rows": 238
+      },
+      "baseline_mean_late_days": {
+        "ap": 0.219,
+        "auc": 0.6664
+      }
+    }
+  }
+}

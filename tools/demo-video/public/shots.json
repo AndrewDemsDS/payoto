@@ -1,0 +1,419 @@
+{
+  "captured": "2026-11-29T09:14:28.682Z",
+  "base": "phone 780x1688, desktop 1920x1216",
+  "shots": [
+    {
+      "id": "home0",
+      "kind": "phone",
+      "file": "00-home0.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 74,
+        "y": 747.6875,
+        "w": 632,
+        "h": 94.375
+      }
+    },
+    {
+      "id": "invoice",
+      "kind": "phone",
+      "file": "01-invoice.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 36,
+        "y": 1284.9375,
+        "w": 724,
+        "h": 118.375
+      }
+    },
+    {
+      "id": "sent",
+      "kind": "phone",
+      "file": "02-sent.png",
+      "w": 780,
+      "h": 1688,
+      "target": null
+    },
+    {
+      "id": "approve",
+      "kind": "desktop",
+      "file": "03-approve.png",
+      "w": 1920,
+      "h": 1216,
+      "target": {
+        "x": 539.2,
+        "y": 687.75,
+        "w": 1212.8,
+        "h": 75.5
+      }
+    },
+    {
+      "id": "approved",
+      "kind": "desktop",
+      "file": "04-approved.png",
+      "w": 1920,
+      "h": 1216,
+      "target": null
+    },
+    {
+      "id": "echeque",
+      "kind": "phone",
+      "file": "05-echeque.png",
+      "w": 780,
+      "h": 1688,
+      "target": null
+    },
+    {
+      "id": "otoTab",
+      "kind": "phone",
+      "file": "06-otoTab.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 155.71875,
+        "y": 1535.21875,
+        "w": 109.71875,
+        "h": 114.78125
+      }
+    },
+    {
+      "id": "otoAsk",
+      "kind": "phone",
+      "file": "07-otoAsk.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 130,
+        "y": 683.25,
+        "w": 584,
+        "h": 157.5625
+      }
+    },
+    {
+      "id": "otoAnswer",
+      "kind": "phone",
+      "file": "08-otoAnswer.png",
+      "w": 780,
+      "h": 1688,
+      "target": null
+    },
+    {
+      "id": "homeTab",
+      "kind": "phone",
+      "file": "09-homeTab.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 38,
+        "y": 1535.21875,
+        "w": 106.5,
+        "h": 114.78125
+      }
+    },
+    {
+      "id": "getIt",
+      "kind": "phone",
+      "file": "10-getIt.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 72,
+        "y": 942.84375,
+        "w": 636,
+        "h": 94.375
+      }
+    },
+    {
+      "id": "amount",
+      "kind": "phone",
+      "file": "11-amount.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 36,
+        "y": 1525.625,
+        "w": 724,
+        "h": 118.375
+      }
+    },
+    {
+      "id": "offer",
+      "kind": "phone",
+      "file": "12-offer.png",
+      "w": 780,
+      "h": 1688,
+      "target": null
+    },
+    {
+      "id": "confirm",
+      "kind": "phone",
+      "file": "13-confirm.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 36,
+        "y": 1523.84375,
+        "w": 364,
+        "h": 118.375
+      }
+    },
+    {
+      "id": "sentBank",
+      "kind": "phone",
+      "file": "14-sentBank.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 36,
+        "y": 1517.625,
+        "w": 724,
+        "h": 118.375
+      }
+    },
+    {
+      "id": "bankPay",
+      "kind": "desktop",
+      "file": "15-bankPay.png",
+      "w": 1920,
+      "h": 1216,
+      "target": {
+        "x": 537.6,
+        "y": 687.6750000000001,
+        "w": 576.7,
+        "h": 75.5
+      }
+    },
+    {
+      "id": "bankPaid",
+      "kind": "desktop",
+      "file": "16-bankPaid.png",
+      "w": 1920,
+      "h": 1216,
+      "target": null
+    },
+    {
+      "id": "passOpen",
+      "kind": "phone",
+      "file": "17-passOpen.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 72,
+        "y": 799.6875,
+        "w": 636,
+        "h": 88
+      }
+    },
+    {
+      "id": "pass",
+      "kind": "phone",
+      "file": "18-pass.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 36,
+        "y": 1525.625,
+        "w": 724,
+        "h": 118.375
+      }
+    },
+    {
+      "id": "accept",
+      "kind": "phone",
+      "file": "19-accept.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 74,
+        "y": 934.40625,
+        "w": 301.125,
+        "h": 94.375
+      }
+    },
+    {
+      "id": "millGet",
+      "kind": "phone",
+      "file": "20-millGet.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 72,
+        "y": 894.46875,
+        "w": 636,
+        "h": 94.375
+      }
+    },
+    {
+      "id": "millAmount",
+      "kind": "phone",
+      "file": "21-millAmount.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 36,
+        "y": 1525.625,
+        "w": 724,
+        "h": 118.375
+      }
+    },
+    {
+      "id": "millOffer",
+      "kind": "phone",
+      "file": "22-millOffer.png",
+      "w": 780,
+      "h": 1688,
+      "target": null
+    },
+    {
+      "id": "millConfirm",
+      "kind": "phone",
+      "file": "23-millConfirm.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 36,
+        "y": 1523.84375,
+        "w": 364,
+        "h": 118.375
+      }
+    },
+    {
+      "id": "millDone",
+      "kind": "phone",
+      "file": "24-millDone.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 36,
+        "y": 1517.625,
+        "w": 724,
+        "h": 118.375
+      }
+    },
+    {
+      "id": "bankPay2",
+      "kind": "desktop",
+      "file": "25-bankPay2.png",
+      "w": 1920,
+      "h": 1216,
+      "target": {
+        "x": 537.6,
+        "y": 687.975,
+        "w": 576.7,
+        "h": 75.5
+      }
+    },
+    {
+      "id": "bank2Paid",
+      "kind": "desktop",
+      "file": "26-bank2Paid.png",
+      "w": 1920,
+      "h": 1216,
+      "target": null
+    },
+    {
+      "id": "payNow",
+      "kind": "desktop",
+      "file": "27-payNow.png",
+      "w": 1920,
+      "h": 1216,
+      "target": {
+        "x": 537.6,
+        "y": 736.375,
+        "w": 1216,
+        "h": 75.5
+      }
+    },
+    {
+      "id": "paid",
+      "kind": "desktop",
+      "file": "28-paid.png",
+      "w": 1920,
+      "h": 1216,
+      "target": null
+    },
+    {
+      "id": "lateCard",
+      "kind": "desktop",
+      "file": "29-lateCard.png",
+      "w": 1920,
+      "h": 1216,
+      "target": {
+        "x": 1300.9,
+        "y": 459.225,
+        "w": 452.70000000000005,
+        "h": 75.5
+      }
+    },
+    {
+      "id": "notPaid",
+      "kind": "desktop",
+      "file": "30-notPaid.png",
+      "w": 1920,
+      "h": 1216,
+      "target": null
+    },
+    {
+      "id": "keeps",
+      "kind": "phone",
+      "file": "31-keeps.png",
+      "w": 780,
+      "h": 1688,
+      "target": null
+    },
+    {
+      "id": "circles",
+      "kind": "desktop",
+      "file": "32-circles.png",
+      "w": 1920,
+      "h": 1216,
+      "target": null
+    },
+    {
+      "id": "circlesTab",
+      "kind": "phone",
+      "file": "33-circlesTab.png",
+      "w": 780,
+      "h": 1688,
+      "target": {
+        "x": 391.15625,
+        "y": 1535.21875,
+        "w": 131.375,
+        "h": 114.78125
+      }
+    },
+    {
+      "id": "circlesDone",
+      "kind": "phone",
+      "file": "34-circlesDone.png",
+      "w": 780,
+      "h": 1688,
+      "target": null
+    },
+    {
+      "id": "nexusAtlas",
+      "kind": "desktop",
+      "file": "35-nexusAtlas.png",
+      "w": 1920,
+      "h": 1216,
+      "target": {
+        "x": 372.1458333333333,
+        "y": 18,
+        "w": 120.14583333333333,
+        "h": 37.33333333333333
+      },
+      "url": "https://payoto.example/nexus"
+    },
+    {
+      "id": "nexusNames",
+      "kind": "desktop",
+      "file": "36-nexusNames.png",
+      "w": 1920,
+      "h": 1216,
+      "target": null,
+      "url": "https://payoto.example/nexus"
+    }
+  ]
+}

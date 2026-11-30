@@ -1,0 +1,23 @@
+.env
+.env.*
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+*.sqlite
+# Demo login keys made by tools/run-demo.ps1 (kept so a phone stays connected)
+*-keys.local
+# Downloaded public datasets (payoto_ml/fetch_public_invoices.py)
+payoto_ml/data/
+catboost_info/
+# Extra UI builds served at /<name>/ (CI builds them, see deploy-azure.yml)
+frontend/dist-variants/
+
+# Public copy additions
+dist/
+*.log
+.DS_Store
+*.sqlite
+.env*
+payoto_ml/data/
+payoto_ml/models/**/*.joblib

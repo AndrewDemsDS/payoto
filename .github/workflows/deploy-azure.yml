@@ -1,0 +1,112 @@
+# Test, then deploy PAYOTO to Azure App Service on every push to main.
+#
+# The deploy job runs only when the repository variables below are set, and never on a pull request.
+# Forks and clones without them just run the tests. Set these under Settings, Secrets and variables,
+# Actions, Variables: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_APP_NAME.
+# Login is GitHub OIDC to an Azure user-assigned managed identity whose federated credential trusts
+# only this repository's main branch, with the Website Contributor role on the web app. No secrets
+# are stored in GitHub. App settings (sandbox keys and so on) live in the App Service.
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # OIDC login to Azure
+  contents: read
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false   # never cut a deployment off halfway
+
+env:
+  AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  APP_NAME: ${{ vars.AZURE_APP_NAME }}
+  # Extra UIs served side by side at /<name>/, built from another branch's frontend: "name=branch ...".
+  # Rebuilt from that branch's latest commit on every deploy (push to main, or Run workflow by hand).
+  # A missing branch is skipped. The backend is always main's. Empty: only /ui/.
+  UI_VARIANTS: ""
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Backend tests (mock mode, no network)
+        working-directory: backend
+        env:
+          BOC_MODE: mock
+          JINIUS_MODE: mock
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -q --ignore=tests/test_jinius_live.py
+
+  deploy:
+    needs: test
+    if: vars.AZURE_CLIENT_ID != '' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # No `environment:` here: it would change the OIDC subject and break the federated credential.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the UI
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Build the extra UIs from other branches
+        run: |
+          mkdir -p frontend/dist-variants
+          for pair in $UI_VARIANTS; do
+            name="${pair%%=*}"; branch="${pair#*=}"
+            if ! git fetch --depth 1 origin "$branch"; then echo "::warning::branch $branch not found, /$name/ skipped"; continue; fi
+            rm -rf "variant-$name" && mkdir "variant-$name"
+            git archive FETCH_HEAD frontend | tar -x -C "variant-$name"
+            (cd "variant-$name/frontend" && npm ci && npx vite build --base="/$name/" --outDir "$GITHUB_WORKSPACE/frontend/dist-variants/$name" --emptyOutDir) \
+              || echo "::warning::build of $branch failed, /$name/ skipped"
+          done
+          ls frontend/dist-variants
+      - name: Package (same layout as tools/deploy-azure.ps1)
+        run: |
+          mkdir -p pkg/backend pkg/frontend pkg/payoto_ml
+          cp backend/requirements.txt pkg/requirements.txt
+          cp -r backend/app backend/fixtures pkg/backend/
+          cp -r frontend/dist pkg/frontend/dist
+          cp -r frontend/dist-variants pkg/frontend/dist-variants
+          cp payoto_ml/*.py pkg/payoto_ml/
+          # Trained models are not part of the public repository. Copy them only if you added some.
+          if [ -d payoto_ml/models/public ]; then
+            mkdir -p pkg/payoto_ml/models
+            cp -r payoto_ml/models/public pkg/payoto_ml/models/public
+          fi
+          find pkg -name __pycache__ -type d -prune -exec rm -rf {} +
+          (cd pkg && zip -qr ../payoto.zip .)
+          ls -la payoto.zip
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy (Azure builds the Python packages)
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.APP_NAME }}
+          package: payoto.zip
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS "https://${APP_NAME}.azurewebsites.net/health"; then echo; exit 0; fi
+            sleep 15
+          done
+          echo "App did not answer /health in 10 minutes" >&2; exit 1

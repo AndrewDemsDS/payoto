@@ -1,0 +1,27 @@
+[
+  {
+    "sample_id": "EXAMPLE-001",
+    "buyer_id": "EXAMPLE-BUYER",
+    "as_of": "2026-01-01",
+    "synthetic": true,
+    "jinius": {
+      "payables": [
+        {"invoice_id":"P1","amount_cents":100000,"paid_cents":100000,"outstanding_cents":0,"issue_date":"2025-11-10","due_date":"2025-12-10","fully_paid_date":"2025-12-11","counterparty_id":"S1"},
+        {"invoice_id":"P2","amount_cents":50000,"paid_cents":0,"outstanding_cents":50000,"issue_date":"2025-12-21","due_date":"2026-01-20","fully_paid_date":null,"counterparty_id":"S2"}
+      ],
+      "receivables": [
+        {"invoice_id":"R1","amount_cents":120000,"paid_cents":0,"outstanding_cents":120000,"issue_date":"2025-12-16","due_date":"2026-01-15","fully_paid_date":null,"counterparty_id":"C1"}
+      ]
+    },
+    "boc": {
+      "available_balance_cents":200000,
+      "window_days":90,
+      "complete":true,
+      "transactions":[
+        {"date":"2025-12-15","direction":"CREDIT","amount_cents":100000},
+        {"date":"2025-12-20","direction":"DEBIT","amount_cents":80000}
+      ]
+    },
+    "outcome":{"due_date":"2026-02-01","observed_until":"2026-02-01","fully_paid_date":"2026-02-01"}
+  }
+]

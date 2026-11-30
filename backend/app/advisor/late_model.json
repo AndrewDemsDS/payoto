@@ -1,0 +1,26 @@
+{
+ "format": "payoto-history-calendar-logistic-v1",
+ "weights": {
+  "previous_count": 0.012176,
+  "previous_late_rate": 0.616577,
+  "previous_mean_late_days": 0.167318,
+  "days_to_due": -0.087379,
+  "due_on_weekend": -0.571238,
+  "due_weekday_sin": -0.485386,
+  "due_weekday_cos": 0.668508
+ },
+ "intercept": 0.501587,
+ "no_history_intercept": 0.67821,
+ "target": "paid more than 7 days after the due date (or unpaid that long)",
+ "history_scope": "same seller -> customer pair, invoices due and paid before assessment",
+ "trained_on": "SYNTHETIC backend/fixtures/history.json (seed 42), not real companies",
+ "samples": 420,
+ "late_share": 0.143,
+ "holdout": {
+  "from": "2026-08-01",
+  "train_rows": 327,
+  "test_rows": 93,
+  "roc_auc": 0.741
+ },
+ "generated_by": "python -m app.advisor.train"
+}
