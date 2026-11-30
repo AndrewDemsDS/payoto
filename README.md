@@ -2,7 +2,7 @@
 
 Supplier finance on top of Jinius e-invoicing, built at the Bank of Cyprus Fintech Hackathon 7.0 (27 to 29 Nov 2026).
 
-> 🏆 **4th place overall out of 50+ teams** and winner of the **Best Jinius API Use** award
+> 🏆 Winner of the **Best Jinius API Use** award
 > at the Bank of Cyprus Fintech Hackathon 7.0. Pitch deck: [PDF](docs/pitch/PAYOTO-Pitch-final.pdf) · [PPTX](docs/pitch/PAYOTO-Pitch-final.pptx).
 
 PAYOTO turns an invoice that a buyer approves in Jinius into an e-cheque: a promise to pay on the due date.
