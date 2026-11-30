@@ -1,0 +1,76 @@
+PAYOTO
+(c) 2026 Team S-MAJIC. Licensed under CC BY-SA 4.0 (see LICENSE).
+
+This file lists third-party material that PAYOTO uses or refers to.
+The CC BY-SA 4.0 licence covers the PAYOTO code, text and media written by the team.
+It does not change the licences of the items below.
+
+Trade marks and names
+---------------------
+Jinius, Bank of Cyprus and 1bank are trade marks or names of their owners. PAYOTO is a student
+prototype. It is not affiliated with, endorsed by or sponsored by those companies. It talks to their
+sandbox environments only. Vendor documents and API specifications are not redistributed here:
+see the vendors' public pages instead. The working names PAYOTO, OTO and Nexus are not cleared
+trade marks.
+
+Fonts
+-----
+- Nunito (@fontsource/nunito), SIL Open Font License 1.1.
+- Inter (@fontsource-variable/inter), SIL Open Font License 1.1.
+
+Icons
+-----
+- lucide (lucide-react), ISC licence.
+
+Main libraries (name, licence)
+------------------------------
+Backend (backend/requirements.txt)
+- FastAPI, MIT
+- Uvicorn, BSD-3-Clause
+- Pydantic, MIT
+- pytest, MIT
+- HTTPX, BSD-3-Clause
+- joblib, BSD-3-Clause
+- scikit-learn, BSD-3-Clause
+- LightGBM, MIT
+- NumPy, BSD-3-Clause
+- pandas, BSD-3-Clause
+- Requests, Apache-2.0
+
+ML experiments (payoto_ml/requirements*.txt, extra)
+- python-dotenv, BSD-3-Clause
+- XGBoost, Apache-2.0
+- CatBoost, Apache-2.0
+
+Frontend (frontend/package.json)
+- React and React DOM, MIT
+- Vite and @vitejs/plugin-react, MIT
+- jsQR, Apache-2.0
+- qrcode, MIT
+- lucide-react, ISC
+- @fontsource/nunito and @fontsource-variable/inter, MIT (packaging) with the OFL fonts above
+
+Demo video tooling (tools/demo-video/package.json)
+- Remotion (remotion, @remotion/cli), Remotion License. It is free for individuals and small
+  teams but has its own terms for companies. Read https://www.remotion.dev/docs/license before
+  reuse. Remotion is a build tool here and is not part of the running app.
+- Playwright (playwright-core), Apache-2.0
+- TypeScript and @types/react, Apache-2.0 and MIT
+- React, MIT; @fontsource/nunito, see above
+
+Transitive dependencies keep their own licences. Check the lock files before you redistribute a build.
+
+Open datasets used for the ML experiments
+-----------------------------------------
+The scripts in payoto_ml/ can download public invoice datasets for research (see
+payoto_ml/EXTERNAL_SOURCES.md for the exact pages, retrieval details and licences):
+- City of Los Angeles Controller, Checkbook L.A.: CC BY 4.0
+- ACT Government, Notifiable Invoices Register: CC BY 4.0
+- City-Parish of Baton Rouge, Open Checkbook BR: Public Domain
+- Montgomery County, Maryland, County Spending: licence not stated (US county public records)
+- Ayuntamiento de Zaragoza, Registro de Facturas: city open-data terms (text not read)
+- Other mirrors and samples of unknown licence are listed in that file and are used for pipeline
+  tests only.
+
+No third-party data and no trained models are included in this repository. The data downloads are
+git-ignored. The demo's invoices, companies and payment histories are synthetic.

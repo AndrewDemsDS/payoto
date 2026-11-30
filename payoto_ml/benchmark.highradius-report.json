@@ -1,0 +1,112 @@
+{
+  "source_sha256": "3409441a8ecc48438a0fd42421ce3230d95305f7afcefb732bf232a948b6cf88",
+  "scope": "Invoice-only benchmark on cleared training-data records; source license and real-world provenance unverified.",
+  "audit": {
+    "raw_rows": 50000,
+    "exact_duplicates_removed": 1161,
+    "open_outcome_unknown": 9681,
+    "open_due_by_last_observed_clearance": 9287,
+    "closed_rows_excluded": 779,
+    "evaluation_rows": 38379,
+    "cutoff_verification": "No confirmed export completeness cutoff. Open invoices remain unlabeled."
+  },
+  "last_assessment_date": "2020-03-06",
+  "test_start": "2019-12-09",
+  "purged_rows": 1640,
+  "chronological": {
+    "train_rows": 30789,
+    "test_rows": 5950,
+    "test_buyers": 529,
+    "unseen_test_buyers": 54,
+    "test_without_observed_buyer_history": 54,
+    "test_late_rate": 0.3836974789915966,
+    "class_prior": {
+      "average_precision": 0.3836974789915966,
+      "roc_auc": 0.5,
+      "brier": 0.23719229984429405
+    },
+    "buyer_history_baseline": {
+      "average_precision": 0.7002265368912768,
+      "roc_auc": 0.7704976288740206,
+      "brier": 0.1821928916500431
+    },
+    "logistic_history": {
+      "average_precision": 0.6982432042348872,
+      "roc_auc": 0.76834139197237,
+      "brier": 0.18167548878530912
+    },
+    "logistic_history_and_calendar": {
+      "average_precision": 0.7388357349586262,
+      "roc_auc": 0.8065903935862478,
+      "brier": 0.16758138338412995
+    },
+    "boosting_history_and_calendar": {
+      "average_precision": 0.7566260649009786,
+      "roc_auc": 0.8206362436768082,
+      "brier": 0.16414644697150665
+    },
+    "forest_history_and_calendar": {
+      "average_precision": 0.7687857879033904,
+      "roc_auc": 0.8249149133617169,
+      "brier": 0.16110848364321645
+    },
+    "scorecard_history_and_calendar": {
+      "average_precision": 0.7286458413576025,
+      "roc_auc": 0.8075715491639095,
+      "brier": 0.16953686767006546
+    },
+    "coverage": {
+      "denominator": "All labeled invoices in this holdout; missing history is imputed or backed off.",
+      "scored_rows_per_model": 5950,
+      "rows_with_observed_buyer_history": 5896
+    }
+  },
+  "chronological_unseen_buyers": {
+    "train_rows": 27660,
+    "test_rows": 566,
+    "test_buyers": 87,
+    "unseen_test_buyers": 87,
+    "test_without_observed_buyer_history": 8,
+    "test_late_rate": 0.4469964664310954,
+    "class_prior": {
+      "average_precision": 0.4469964664310954,
+      "roc_auc": 0.5,
+      "brier": 0.24919039732228168
+    },
+    "buyer_history_baseline": {
+      "average_precision": 0.6493982258901244,
+      "roc_auc": 0.6739635555443307,
+      "brier": 0.22314717915441679
+    },
+    "logistic_history": {
+      "average_precision": 0.6691407268009695,
+      "roc_auc": 0.6954248696157294,
+      "brier": 0.21522237373154193
+    },
+    "logistic_history_and_calendar": {
+      "average_precision": 0.7267430296633008,
+      "roc_auc": 0.7597646137721149,
+      "brier": 0.20213417198052575
+    },
+    "boosting_history_and_calendar": {
+      "average_precision": 0.6844462860285802,
+      "roc_auc": 0.7510323403503011,
+      "brier": 0.20791837101171612
+    },
+    "forest_history_and_calendar": {
+      "average_precision": 0.6442721076211494,
+      "roc_auc": 0.7429125257295837,
+      "brier": 0.21206129618355227
+    },
+    "scorecard_history_and_calendar": {
+      "average_precision": 0.6742856370360599,
+      "roc_auc": 0.742129588705502,
+      "brier": 0.21436931640544776
+    },
+    "coverage": {
+      "denominator": "All labeled invoices in this holdout; missing history is imputed or backed off.",
+      "scored_rows_per_model": 566,
+      "rows_with_observed_buyer_history": 558
+    }
+  }
+}

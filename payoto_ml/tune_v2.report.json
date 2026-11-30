@@ -1,0 +1,407 @@
+[
+  {
+    "dataset": "highradius2020_dense",
+    "test_start": "2019-12-04",
+    "validation_start": "2019-09-28",
+    "rows": {
+      "itr": 11442,
+      "va": 3970,
+      "tr": 16503,
+      "te": 4825
+    },
+    "test_late_rate": 0.471,
+    "families": {
+      "lightgbm": {
+        "val_ap": 0.8768,
+        "test_ap": 0.8807,
+        "test_auc": 0.8813,
+        "test_brier": 0.1395,
+        "params": {
+          "n_estimators": 300,
+          "learning_rate": 0.05,
+          "num_leaves": 127,
+          "min_child_samples": 20,
+          "subsample": 0.8,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 20
+        }
+      },
+      "xgboost": {
+        "val_ap": 0.8765,
+        "test_ap": 0.8799,
+        "test_auc": 0.8803,
+        "test_brier": 0.14,
+        "params": {
+          "n_estimators": 1000,
+          "learning_rate": 0.03,
+          "max_depth": 8,
+          "min_child_weight": 5,
+          "subsample": 0.8,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 20
+        }
+      },
+      "catboost": {
+        "val_ap": 0.8756,
+        "test_ap": 0.8858,
+        "test_auc": 0.8851,
+        "test_brier": 0.1364,
+        "params": {
+          "iterations": 600,
+          "depth": 8,
+          "learning_rate": 0.02,
+          "l2_leaf_reg": 10
+        }
+      },
+      "hist_gb": {
+        "val_ap": 0.8729,
+        "test_ap": 0.8824,
+        "test_auc": 0.8808,
+        "test_brier": 0.1391,
+        "params": {
+          "max_iter": 1000,
+          "learning_rate": 0.02,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 0
+        }
+      }
+    },
+    "ensemble_all_tuned": {
+      "val_ap_inner_models": 0.8781,
+      "test_ap": 0.885,
+      "test_auc": 0.8845
+    },
+    "selected_by_validation": {
+      "model": "lightgbm",
+      "val_ap": 0.8768,
+      "test_ap": 0.8807,
+      "test_auc": 0.8813
+    }
+  },
+  {
+    "dataset": "highradius_dense",
+    "test_start": "2019-12-04",
+    "validation_start": "2019-09-27",
+    "rows": {
+      "itr": 10016,
+      "va": 3562,
+      "tr": 14539,
+      "te": 4215
+    },
+    "test_late_rate": 0.467,
+    "families": {
+      "lightgbm": {
+        "val_ap": 0.8801,
+        "test_ap": 0.871,
+        "test_auc": 0.8737,
+        "test_brier": 0.1415,
+        "params": {
+          "n_estimators": 300,
+          "learning_rate": 0.03,
+          "num_leaves": 63,
+          "min_child_samples": 100,
+          "subsample": 0.8,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 20
+        }
+      },
+      "xgboost": {
+        "val_ap": 0.8811,
+        "test_ap": 0.873,
+        "test_auc": 0.8756,
+        "test_brier": 0.1404,
+        "params": {
+          "n_estimators": 1000,
+          "learning_rate": 0.01,
+          "max_depth": 8,
+          "min_child_weight": 5,
+          "subsample": 0.6,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 5
+        }
+      },
+      "catboost": {
+        "val_ap": 0.8788,
+        "test_ap": 0.8757,
+        "test_auc": 0.8773,
+        "test_brier": 0.1393,
+        "params": {
+          "iterations": 600,
+          "depth": 8,
+          "learning_rate": 0.02,
+          "l2_leaf_reg": 10
+        }
+      },
+      "hist_gb": {
+        "val_ap": 0.8779,
+        "test_ap": 0.8664,
+        "test_auc": 0.8691,
+        "test_brier": 0.1454,
+        "params": {
+          "max_iter": 1000,
+          "learning_rate": 0.08,
+          "max_leaf_nodes": 63,
+          "min_samples_leaf": 50,
+          "l2_regularization": 0
+        }
+      }
+    },
+    "ensemble_all_tuned": {
+      "val_ap_inner_models": 0.8815,
+      "test_ap": 0.8732,
+      "test_auc": 0.8755
+    },
+    "selected_by_validation": {
+      "model": "xgboost",
+      "val_ap": 0.8811,
+      "test_ap": 0.873,
+      "test_auc": 0.8756
+    }
+  },
+  {
+    "dataset": "highradius2020_all",
+    "test_start": "2019-12-04",
+    "validation_start": "2019-09-28",
+    "rows": {
+      "itr": 18128,
+      "va": 6016,
+      "tr": 25648,
+      "te": 7262
+    },
+    "test_late_rate": 0.39,
+    "families": {
+      "lightgbm": {
+        "val_ap": 0.8423,
+        "test_ap": 0.8378,
+        "test_auc": 0.8613,
+        "test_brier": 0.1382,
+        "params": {
+          "n_estimators": 600,
+          "learning_rate": 0.02,
+          "num_leaves": 63,
+          "min_child_samples": 50,
+          "subsample": 0.6,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 0
+        }
+      },
+      "xgboost": {
+        "val_ap": 0.8427,
+        "test_ap": 0.8411,
+        "test_auc": 0.8634,
+        "test_brier": 0.1366,
+        "params": {
+          "n_estimators": 1000,
+          "learning_rate": 0.01,
+          "max_depth": 8,
+          "min_child_weight": 5,
+          "subsample": 0.6,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 5
+        }
+      },
+      "catboost": {
+        "val_ap": 0.8393,
+        "test_ap": 0.8426,
+        "test_auc": 0.8638,
+        "test_brier": 0.1359,
+        "params": {
+          "iterations": 600,
+          "depth": 8,
+          "learning_rate": 0.02,
+          "l2_leaf_reg": 10
+        }
+      },
+      "hist_gb": {
+        "val_ap": 0.8376,
+        "test_ap": 0.839,
+        "test_auc": 0.8608,
+        "test_brier": 0.1378,
+        "params": {
+          "max_iter": 1000,
+          "learning_rate": 0.02,
+          "max_leaf_nodes": 63,
+          "min_samples_leaf": 20,
+          "l2_regularization": 5
+        }
+      }
+    },
+    "ensemble_all_tuned": {
+      "val_ap_inner_models": 0.8424,
+      "test_ap": 0.8421,
+      "test_auc": 0.8642
+    },
+    "selected_by_validation": {
+      "model": "xgboost",
+      "val_ap": 0.8427,
+      "test_ap": 0.8411,
+      "test_auc": 0.8634
+    }
+  },
+  {
+    "dataset": "montgomery",
+    "test_start": "2024-12-08",
+    "validation_start": "2023-09-16",
+    "rows": {
+      "itr": 11518,
+      "va": 5803,
+      "tr": 17656,
+      "te": 7896
+    },
+    "test_late_rate": 0.296,
+    "families": {
+      "lightgbm": {
+        "val_ap": 0.7242,
+        "test_ap": 0.7245,
+        "test_auc": 0.8207,
+        "test_brier": 0.1414,
+        "params": {
+          "n_estimators": 600,
+          "learning_rate": 0.01,
+          "num_leaves": 31,
+          "min_child_samples": 100,
+          "subsample": 0.8,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1
+        }
+      },
+      "xgboost": {
+        "val_ap": 0.7247,
+        "test_ap": 0.7242,
+        "test_auc": 0.8206,
+        "test_brier": 0.1414,
+        "params": {
+          "n_estimators": 300,
+          "learning_rate": 0.02,
+          "max_depth": 8,
+          "min_child_weight": 5,
+          "subsample": 0.8,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1
+        }
+      },
+      "catboost": {
+        "val_ap": 0.7288,
+        "test_ap": 0.7216,
+        "test_auc": 0.8179,
+        "test_brier": 0.1416,
+        "params": {
+          "iterations": 600,
+          "depth": 8,
+          "learning_rate": 0.02,
+          "l2_leaf_reg": 10
+        }
+      },
+      "hist_gb": {
+        "val_ap": 0.7203,
+        "test_ap": 0.7221,
+        "test_auc": 0.8192,
+        "test_brier": 0.1425,
+        "params": {
+          "max_iter": 300,
+          "learning_rate": 0.02,
+          "max_leaf_nodes": 63,
+          "min_samples_leaf": 50,
+          "l2_regularization": 5
+        }
+      }
+    },
+    "ensemble_all_tuned": {
+      "val_ap_inner_models": 0.7276,
+      "test_ap": 0.7257,
+      "test_auc": 0.8217
+    },
+    "selected_by_validation": {
+      "model": "catboost",
+      "val_ap": 0.7288,
+      "test_ap": 0.7216,
+      "test_auc": 0.8179
+    }
+  },
+  {
+    "dataset": "zaragoza",
+    "test_start": "2025-05-19",
+    "validation_start": "2024-03-22",
+    "rows": {
+      "itr": 17606,
+      "va": 7562,
+      "tr": 25640,
+      "te": 10727
+    },
+    "test_late_rate": 0.242,
+    "families": {
+      "lightgbm": {
+        "val_ap": 0.6336,
+        "test_ap": 0.6349,
+        "test_auc": 0.7828,
+        "test_brier": 0.1388,
+        "params": {
+          "n_estimators": 600,
+          "learning_rate": 0.01,
+          "num_leaves": 15,
+          "min_child_samples": 10,
+          "subsample": 1.0,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 5
+        }
+      },
+      "xgboost": {
+        "val_ap": 0.6334,
+        "test_ap": 0.634,
+        "test_auc": 0.7814,
+        "test_brier": 0.139,
+        "params": {
+          "n_estimators": 600,
+          "learning_rate": 0.02,
+          "max_depth": 4,
+          "min_child_weight": 20,
+          "subsample": 1.0,
+          "colsample_bytree": 0.5,
+          "reg_lambda": 1
+        }
+      },
+      "catboost": {
+        "val_ap": 0.6329,
+        "test_ap": 0.6322,
+        "test_auc": 0.7826,
+        "test_brier": 0.1386,
+        "params": {
+          "iterations": 1000,
+          "depth": 4,
+          "learning_rate": 0.03,
+          "l2_leaf_reg": 10
+        }
+      },
+      "hist_gb": {
+        "val_ap": 0.6309,
+        "test_ap": 0.637,
+        "test_auc": 0.7827,
+        "test_brier": 0.1382,
+        "params": {
+          "max_iter": 300,
+          "learning_rate": 0.02,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1
+        }
+      }
+    },
+    "ensemble_all_tuned": {
+      "val_ap_inner_models": 0.6359,
+      "test_ap": 0.6369,
+      "test_auc": 0.7844
+    },
+    "selected_by_validation": {
+      "model": "lightgbm",
+      "val_ap": 0.6336,
+      "test_ap": 0.6349,
+      "test_auc": 0.7828
+    }
+  }
+]

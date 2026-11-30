@@ -1,0 +1,10 @@
+{
+  "note": "Bank-issued NFC stickers. Each one is written once with <base>/t/<sticker_id> and reused across deliveries.",
+  "stickers": [
+    {"sticker_id": "A2PXWER6", "owner_id": "biz_bakery"},
+    {"sticker_id": "GADAZSP5", "owner_id": "biz_bakery"},
+    {"sticker_id": "FYWGCCVK", "owner_id": "biz_bakery"},
+    {"sticker_id": "8087H2XQ", "owner_id": "biz_bakery"},
+    {"sticker_id": "A7HCG1AC", "owner_id": "biz_bakery"}
+  ]
+}
