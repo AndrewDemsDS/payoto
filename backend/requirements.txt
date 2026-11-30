@@ -8,4 +8,4 @@ scikit-learn>=1.4
 lightgbm>=4.0
 numpy>=1.26
 pandas>=2.0
-requests>=2.31
+requests>=2.34.2
