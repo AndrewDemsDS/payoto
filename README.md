@@ -2,6 +2,9 @@
 
 Supplier finance on top of Jinius e-invoicing, built at the Bank of Cyprus Fintech Hackathon 7.0 (27 to 29 Nov 2026).
 
+> 🏆 **4th place overall out of 50+ teams** and winner of the **Best Jinius API Use** award
+> at the Bank of Cyprus Fintech Hackathon 7.0. Pitch deck: [PDF](docs/pitch/PAYOTO-Pitch-final.pdf) · [PPTX](docs/pitch/PAYOTO-Pitch-final.pptx).
+
 PAYOTO turns an invoice that a buyer approves in Jinius into an e-cheque: a promise to pay on the due date.
 Whoever holds it can ask for part of the money early at a price that is shown in full, pass a piece of it to their own
 supplier, or wait. On the due date the buyer pays once and the money is split between the holders.
@@ -14,7 +17,8 @@ supplier, or wait. On the due date the buyer pays once and the money is split be
 ## Demo
 
 - Video: [docs/pitch/PAYOTO-Demo-Video-nexus.mp4](docs/pitch/PAYOTO-Demo-Video-nexus.mp4) (1:37). The same story without the two Nexus scenes is [PAYOTO-Demo-Video.mp4](docs/pitch/PAYOTO-Demo-Video.mp4) (1:46).
-- Deck: [docs/pitch/PAYOTO-Pitch.pptx](docs/pitch/PAYOTO-Pitch.pptx) (9 slides).
+- Final pitch deck, as presented: [PDF](docs/pitch/PAYOTO-Pitch-final.pdf) · [PPTX](docs/pitch/PAYOTO-Pitch-final.pptx) (6 slides).
+- Longer earlier deck: [docs/pitch/PAYOTO-Pitch.pptx](docs/pitch/PAYOTO-Pitch.pptx) (9 slides).
 
 The videos were recorded with a trained late-payment model in place, so they show an AI late-payment percentage. This copy ships without that model (see below), so the same screens say the check is not included.
 
