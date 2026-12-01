@@ -30,7 +30,7 @@ The videos were recorded with a trained late-payment model in place, so they sho
 - Passing a piece to your own supplier, so one invoice can pay the next bill.
 - The buyer pays once on the due date and the amount is split to the holders.
 - Debt circles: debts that go round (A owes B, B owes C, C owes A) are cancelled with no cash.
-- OTO, an advisor that answers from the payment history and the same rules the bank uses.
+- OTO, an advisor that answers from the payment history and the same rules the bank uses, as well as our trained decision model.
 - NFC delivery proof: a tap on a tag records that goods arrived and attaches the proof to the invoice.
 - Nexus, a dark network dashboard of who owes what and what is overdue (at `/nexus`).
 - Per-company confidentiality: each company sees only its own invoices and positions.
